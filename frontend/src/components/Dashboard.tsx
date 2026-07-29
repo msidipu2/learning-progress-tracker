@@ -352,7 +352,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
   const handleToggleTopic = (e: React.MouseEvent) => {
     e.stopPropagation();
     onToggleTopicCompleted(goalId, node.id);
-    if (!node.completed) {
+    if (!node.completed && node.progress !== 100) {
       triggerCompletionConfetti();
     }
   };
@@ -365,14 +365,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
   };
 
   const renderBadge = () => {
-    if (node.progress !== undefined && node.type !== 'goal') {
-      return (
-        <span className="px-3 py-1 rounded-full bg-teal-950/80 border border-teal-500/40 text-teal-300 text-xs font-semibold flex items-center gap-1">
-          {node.progress}% done
-        </span>
-      );
-    }
-    if (node.status === 'completed' || node.completed) {
+    if (node.status === 'completed' || node.completed || node.progress === 100) {
       return (
         <motion.span 
           initial={{ scale: 0.8 }}
@@ -382,6 +375,13 @@ const TreeNode: React.FC<TreeNodeProps> = ({
           <Check className="w-3.5 h-3.5 stroke-[3]" />
           Completed
         </motion.span>
+      );
+    }
+    if (node.progress !== undefined && node.type !== 'goal') {
+      return (
+        <span className="px-3 py-1 rounded-full bg-teal-950/80 border border-teal-500/40 text-teal-300 text-xs font-semibold flex items-center gap-1">
+          {node.progress}% done
+        </span>
       );
     }
     if (node.status === 'revision' || node.revisionNeeded) {
@@ -427,10 +427,21 @@ const TreeNode: React.FC<TreeNodeProps> = ({
             ) : null}
 
             {node.type === 'module' && (
-              <div className="p-1.5 bg-[#093B4B] text-cyan-300 rounded-lg shrink-0 border border-cyan-500/30">
-                <Layers className="w-4 h-4" />
-              </div>
+              <motion.button
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.85 }}
+                onClick={handleToggleTopic}
+                className="p-1.5 bg-[#093B4B] hover:bg-[#0c4a5e] text-cyan-300 hover:text-emerald-400 rounded-lg shrink-0 border border-cyan-500/30 transition"
+                title="Toggle Module Completion"
+              >
+                {node.completed || node.progress === 100 ? (
+                  <CheckSquare className="w-4 h-4 text-emerald-400" />
+                ) : (
+                  <Layers className="w-4 h-4 text-cyan-300" />
+                )}
+              </motion.button>
             )}
+
             {(node.type === 'topic' || node.type === 'subtopic') && (
               <motion.button
                 whileHover={{ scale: 1.15 }}
@@ -439,7 +450,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                 className="p-1 text-slate-400 hover:text-cyan-400 shrink-0"
                 title="Toggle Completion"
               >
-                {node.completed ? (
+                {node.completed || node.progress === 100 ? (
                   <CheckSquare className="w-5 h-5 text-emerald-400" />
                 ) : (
                   <Square className="w-5 h-5 text-slate-500" />

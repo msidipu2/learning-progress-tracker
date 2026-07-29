@@ -14,3 +14,4 @@ alembic
 pytest
 httpx
 pytest-asyncio
+email-validator

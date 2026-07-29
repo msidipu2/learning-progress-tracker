@@ -1,0 +1,32 @@
+services:
+  # Backend FastAPI Web Service
+  - type: web
+    name: learning-tracker-backend
+    env: python
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    rootDir: backend
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "10080"
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///./learning_tracker.db
+
+  # Frontend Static Web Site
+  - type: web
+    name: learning-tracker-frontend
+    env: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    rootDir: frontend
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: learning-tracker-backend
+          property: url
